@@ -25,7 +25,7 @@ module Api
       end
 
       def versions
-        render json: @indicator.versions.order(version_number: :desc).map { |version| version_json(version) }
+        render json: @indicator.versions.order(version_number: :asc).map { |version| version_json(version) }
       end
 
       def restore_version
@@ -48,7 +48,12 @@ module Api
           before_code: previous&.code.to_s,
           after_code: version.code
         ).call
-        render json: { version: version.version_number, diff: diff }
+        render json: {
+          version: version.version_number,
+          before_code: previous&.code.to_s,
+          after_code: version.code,
+          diff: diff
+        }
       end
 
       private
@@ -84,6 +89,7 @@ module Api
         {
           id: version.id,
           version_number: version.version_number,
+          code: version.code,
           prompt_delta: version.prompt_delta,
           metadata: version.metadata,
           created_at: version.created_at

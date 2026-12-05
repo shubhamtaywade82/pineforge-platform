@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pine-dataset": {
+      "command": "/bin/bash",
+      "args": ["${workspaceFolder}/pine_mcp/run_stdio.sh"]
+    }
+  }
+}
