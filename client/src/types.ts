@@ -7,6 +7,8 @@ export type StreamEvent = {
   validation?: ValidationResult;
   message?: string;
   version?: number;
+  model?: string;
+  source?: string;
 };
 
 export type ValidationResult = {
@@ -28,4 +30,12 @@ export type IndicatorSummary = {
   script_type: ScriptType;
   status: string;
   updated_at: string;
+};
+
+export type IndicatorVersion = {
+  id: string;
+  version_number: number;
+  code: string;
+  prompt_delta: string | null;
+  created_at: string;
 };

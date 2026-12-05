@@ -11,7 +11,8 @@ module Prompts
     end
 
     def system_prompt
-      File.read(Rails.root.join("app/prompts/#{PROMPT_VERSION}/minimal_system.txt"))
+      base = File.read(Rails.root.join("app/prompts/#{PROMPT_VERSION}/minimal_system.txt"))
+      append_prompt_context(base)
     end
 
     def messages
@@ -47,9 +48,52 @@ module Prompts
       PROMPT
     end
 
+    def completion_messages
+      [
+        { role: "system", content: completion_system_prompt },
+        { role: "user", content: "Complete this Pine Script v6 code from the cursor:\n\n#{@prompt}" }
+      ]
+    end
+
+    def completion_system_prompt
+      base = File.read(Rails.root.join("app/prompts/#{PROMPT_VERSION}/completion_system.txt"))
+      append_prompt_context(base)
+    end
+
+    def rephrase_messages
+      [
+        { role: "system", content: rephrase_system_prompt },
+        {
+          role: "user",
+          content: "Please rephrase this rough prompt for a Pine Script v6 #{@script_type}:\n#{@prompt}"
+        }
+      ]
+    end
+
+    def rephrase_system_prompt
+      File.read(Rails.root.join("app/prompts/#{PROMPT_VERSION}/rephrase_system.txt"))
+    end
+
     attr_writer :existing_code
 
     private
+
+    def append_prompt_context(base)
+      sections = []
+      graph_context = Graphify::ContextService.fetch(@prompt, @script_type)
+      reference_context = Pine::ReferenceLookup.call(prompt: @prompt, script_type: @script_type)
+
+      sections << "=== RELEVANT PINE v6 GRAPH CONTEXT (#{@script_type}) ===\n#{graph_context}" if graph_context.present?
+      sections << reference_context if reference_context.present?
+
+      return base if sections.empty?
+
+      "#{base}\n\n#{sections.join("\n\n")}"
+    end
+
+    def append_graph_context(base)
+      append_prompt_context(base)
+    end
 
     def normalized_context
       @context_messages.map do |message|

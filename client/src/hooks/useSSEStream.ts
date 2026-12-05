@@ -5,6 +5,8 @@ type StreamMetadata = {
   indicatorId?: string;
   validation?: ValidationResult;
   version?: number;
+  model?: string;
+  source?: string;
 };
 
 export function useSSEStream() {
@@ -63,7 +65,12 @@ export function useSSEStream() {
             setCode((previous) => previous + event.token);
           }
           if (event.type === "init" && event.indicator_id) {
-            setMetadata((previous) => ({ ...previous, indicatorId: event.indicator_id }));
+            setMetadata((previous) => ({
+              ...previous,
+              indicatorId: event.indicator_id,
+              model: event.model,
+              source: event.source,
+            }));
           }
           if (event.type === "done") {
             setStatus("done");
@@ -93,5 +100,20 @@ export function useSSEStream() {
     setStatus("idle");
   }, []);
 
-  return { stream, cancel, status, code, error, metadata };
+  const reset = useCallback(() => {
+    readerRef.current?.cancel();
+    setStatus("idle");
+    setCode("");
+    setError(null);
+    setMetadata({});
+  }, []);
+
+  const load = useCallback((initialCode: string, initialMetadata: StreamMetadata) => {
+    setStatus("done");
+    setCode(initialCode);
+    setError(null);
+    setMetadata(initialMetadata);
+  }, []);
+
+  return { stream, cancel, reset, load, status, code, error, metadata };
 }
